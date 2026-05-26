@@ -8,6 +8,9 @@ import 'package:boilerplate/utils/routes/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:boilerplate/presentation/konversi_suhu/konversi_suhu.dart';
+import 'package:boilerplate/presentation/konversi_suhu/providers/temperature_provider.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -19,18 +22,51 @@ class _HomeScreenState extends State<HomeScreen> {
   final ThemeStore _themeStore = getIt<ThemeStore>();
   final LanguageStore _languageStore = getIt<LanguageStore>();
 
+  int _currentIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildAppBar(),
-      body: PostListScreen(),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          PostListScreen(),
+          ChangeNotifierProvider(
+            create: (_) => TemperatureProvider(),
+            child: const KonversiSuhu(),
+          ),
+        ],
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.list_alt_rounded),
+            label: 'Posts',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.thermostat_rounded),
+            label: 'Konversi Suhu',
+          ),
+        ],
+      ),
     );
   }
 
   // app bar methods:-----------------------------------------------------------
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      title: Text(AppLocalizations.of(context).translate('home_tv_posts')),
+      title: Text(
+        _currentIndex == 0
+            ? AppLocalizations.of(context).translate('home_tv_posts')
+            : 'Konversi Suhu',
+      ),
       actions: _buildActions(context),
     );
   }
